@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ATM Management System</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">ATM</div>
+          <div>
+            <h1>ATM Management System</h1>
+            <p class="subtitle">
+              Simple Banking Simulator (HTML, CSS &amp; JavaScript)
+            </p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button
+            id="resetDemoBtn"
+            class="btn btn-ghost btn-sm"
+            type="button"
+            title="Reset all accounts to initial demo data"
+          >
+            Reset Demo Data
+          </button>
+          <button
+            id="logoutBtn"
+            class="btn btn-outline btn-sm hidden"
+            type="button"
+          >
+            Logout
+          </button>
+        </div>
+      </header>
+
+      <!-- Status Notification Banner -->
+      <div
+        id="statusBanner"
+        class="status-banner hidden"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <!-- =========================================================
+         VIEW 1: AUTHENTICATION (LOGIN & CREATE ACCOUNT)
+         ========================================================= -->
+      <main id="authView" class="auth-layout">
+        <section class="card auth-card">
+          <div class="tabs" role="tablist" aria-label="Account Access">
+            <button
+              id="loginTabBtn"
+              class="tab-btn active"
+              type="button"
+              role="tab"
+              aria-selected="true"
+            >
+              Login
+            </button>
+            <button
+              id="registerTabBtn"
+              class="tab-btn"
+              type="button"
+              role="tab"
+              aria-selected="false"
+            >
+              Create Account
+            </button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="loginForm" class="form-panel" novalidate>
+            <h2>Welcome Back</h2>
+            <p class="muted">
+              Enter your account number and 4-digit PIN to continue.
+            </p>
+
+            <div class="field">
+              <label for="loginAccountNumber">Account Number</label>
+              <input
+                id="loginAccountNumber"
+                type="text"
+                inputmode="numeric"
+                placeholder="e.g. 1001"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="loginPin">4-Digit PIN</label>
+              <div class="pin-input-wrap">
+                <input
+                  id="loginPin"
+                  type="password"
+                  inputmode="numeric"
+                  maxlength="4"
+                  placeholder="••••"
+                  autocomplete="off"
+                  required
+                />
+                <button
+                  id="toggleLoginPinBtn"
+                  class="btn-icon"
+                  type="button"
+                  aria-label="Show or hide PIN"
+                >
+                  Show
+                </button>
+              </div>
+            </div>
+
+            <button class="btn btn-primary btn-full" type="submit">
+              Access ATM
+            </button>
+          </form>
+
+          <!-- Create Account Form -->
+          <form id="registerForm" class="form-panel hidden" novalidate>
+            <h2>Open New Account</h2>
+            <p class="muted">
+              Create a new bank account with an automatic account number.
+            </p>
+
+            <div class="field">
+              <label for="registerName">Account Holder Name</label>
+              <input
+                id="registerName"
+                type="text"
+                placeholder="e.g. Charlie Brown"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="registerPin">Choose 4-Digit PIN</label>
+              <input
+                id="registerPin"
+                type="password"
+                inputmode="numeric"
+                maxlength="4"
+                placeholder="4 digits (0-9)"
+                autocomplete="off"
+                required
+              />
+            </div>
+
+            <div class="field">
+              <label for="registerDeposit">Initial Deposit ($)</label>
+              <input
+                id="registerDeposit"
+                type="number"
+                min="0"
+                step="0.01"
+                value="100.00"
+                required
+              />
+            </div>
+
+            <button class="btn btn-primary btn-full" type="submit">
+              Create Account
+            </button>
+          </form>
+        </section>
+
+        <!-- Demo & Registered Accounts Panel -->
+        <aside class="card demo-card">
+          <h2>Registered Accounts</h2>
+          <p class="muted">
+            Click a demo account below to fill in the login form, or create your
+            own account.
+          </p>
+
+          <div id="accountsOverview" class="accounts-list"></div>
+
+          <div class="info-box">
+            <strong>Default Demo PINs</strong>
+            <ul>
+              <li>
+                Account <code>1001</code> (Alice Johnson) — PIN:
+                <code>1234</code>
+              </li>
+              <li>
+                Account <code>1002</code> (Bob Smith) — PIN: <code>5678</code>
+              </li>
+            </ul>
+            <p class="small-note">
+              3 consecutive wrong PIN attempts will lock an account.
+            </p>
+          </div>
+        </aside>
+      </main>
+
+      <!-- =========================================================
+         VIEW 2: LOGGED-IN ATM DASHBOARD
+         ========================================================= -->
+      <main id="dashboardView" class="dashboard-layout hidden">
+        <!-- Balance Inquiry Card -->
+        <section class="card balance-card">
+          <div class="balance-header">
+            <div>
+              <span class="badge badge-success">Active Account</span>
+              <h2 id="dashHolderName">Account Holder</h2>
+              <p class="muted">
+                Account #<span id="dashAccountNumber">1001</span>
+              </p>
+            </div>
+            <button
+              id="toggleBalanceBtn"
+              class="btn btn-outline btn-sm"
+              type="button"
+            >
+              Hide Balance
+            </button>
+          </div>
+
+          <div class="balance-display">
+            <span class="balance-label">Available Balance</span>
+            <div id="dashBalance" class="balance-amount">$0.00</div>
+          </div>
+        </section>
+
+        <!-- Deposit & Withdraw Grid -->
+        <div class="operations-grid">
+          <!-- Deposit Card -->
+          <section class="card">
+            <h3>Deposit Money</h3>
+            <p class="muted">Add funds directly to your account balance.</p>
+
+            <div class="quick-amounts" data-target="depositAmount">
+              <button type="button" class="chip" data-amount="20">+$20</button>
+              <button type="button" class="chip" data-amount="50">+$50</button>
+              <button type="button" class="chip" data-amount="100">
+                +$100
+              </button>
+              <button type="button" class="chip" data-amount="500">
+                +$500
+              </button>
+            </div>
+
+            <form id="depositForm" class="inline-form" novalidate>
+              <div class="field">
+                <label for="depositAmount">Deposit Amount ($)</label>
+                <input
+                  id="depositAmount"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="0.00"
+                  required
+                />
+              </div>
+              <button class="btn btn-primary btn-full" type="submit">
+                Deposit Funds
+              </button>
+            </form>
+          </section>
+
+          <!-- Withdraw Card -->
+          <section class="card">
+            <h3>Withdraw Money</h3>
+            <p class="muted">Withdraw cash up to your available balance.</p>
+
+            <div class="quick-amounts" data-target="withdrawAmount">
+              <button type="button" class="chip" data-amount="20">$20</button>
+              <button type="button" class="chip" data-amount="50">$50</button>
+              <button type="button" class="chip" data-amount="100">$100</button>
+              <button type="button" class="chip" data-amount="200">$200</button>
+            </div>
+
+            <form id="withdrawForm" class="inline-form" novalidate>
+              <div class="field">
+                <label for="withdrawAmount">Withdrawal Amount ($)</label>
+                <input
+                  id="withdrawAmount"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="0.00"
+                  required
+                />
+              </div>
+              <button class="btn btn-secondary btn-full" type="submit">
+                Withdraw Cash
+              </button>
+            </form>
+          </section>
+        </div>
+
+        <!-- Transaction History & Account Management Grid -->
+        <div class="bottom-grid">
+          <!-- Transaction History -->
+          <section class="card">
+            <div class="section-header">
+              <div>
+                <h3>Transaction History</h3>
+                <p class="muted">Recent deposits and withdrawals</p>
+              </div>
+              <select
+                id="txFilter"
+                class="select-input"
+                aria-label="Filter transactions"
+              >
+                <option value="all">All Types</option>
+                <option value="Deposit">Deposits</option>
+                <option value="Withdrawal">Withdrawals</option>
+                <option value="Initial Deposit">Initial Deposits</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table class="tx-table">
+                <thead>
+                  <tr>
+                    <th>Date &amp; Time</th>
+                    <th>Type</th>
+                    <th class="num">Amount</th>
+                    <th class="num">Balance</th>
+                  </tr>
+                </thead>
+                <tbody id="txTableBody"></tbody>
+              </table>
+            </div>
+            <p id="emptyTxMessage" class="muted empty-state hidden">
+              No transactions match this filter.
+            </p>
+          </section>
+
+          <!-- Account Management / Change PIN -->
+          <section class="card">
+            <h3>Account Management</h3>
+            <p class="muted">Account details and PIN security settings.</p>
+
+            <dl class="details-list">
+              <div>
+                <dt>Account Number</dt>
+                <dd id="detailAccountNumber">—</dd>
+              </div>
+              <div>
+                <dt>Holder Name</dt>
+                <dd id="detailHolderName">—</dd>
+              </div>
+              <div>
+                <dt>Opened On</dt>
+                <dd id="detailCreatedAt">—</dd>
+              </div>
+            </dl>
+
+            <form id="changePinForm" class="form-panel compact" novalidate>
+              <h4>Change PIN</h4>
+              <div class="field">
+                <label for="currentPin">Current PIN</label>
+                <input
+                  id="currentPin"
+                  type="password"
+                  inputmode="numeric"
+                  maxlength="4"
+                  placeholder="••••"
+                  required
+                />
+              </div>
+              <div class="field">
+                <label for="newPin">New 4-Digit PIN</label>
+                <input
+                  id="newPin"
+                  type="password"
+                  inputmode="numeric"
+                  maxlength="4"
+                  placeholder="••••"
+                  required
+                />
+              </div>
+              <button class="btn btn-outline btn-full" type="submit">
+                Update PIN
+              </button>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
